@@ -43,6 +43,7 @@ function action(){ if(G.say||G.fadeTo||N.hop||G.flags.end||A.hero.walk) return n
   if(G.mode==='town'&&N.plat==='awning'&&!G.blue&&near(142,26,9)) return {label:'ひろう',run(){ G.blue=4; Snd.fx('warp'); G.glow=1.4; const f=G.flags.blue; G.flags.blue=true; say(f?[['','ブルーチーズを 手に入れた。']]:[['','ブルーチーズを 手に入れた。'],['','ノッポが さわると、においが','まほうのように ひろがる。'],['','におい：猫は よってくる。','人は にげていく。']],()=>{ G.toast=[(G.touch?'B':'X')+'：においを 置く',7]; }); }};
   if(G.mode==='house'){ const q=houseTop(); if(q) return q; }
   for(const h of s.holes) if(h.plat===N.plat&&near(h.x,h.y+(h.plat==='floor'?8:0),h.plat==='floor'?13:N.plat==='shelf'?5:8)) return {label:'ワープ',hole:h,run(){ if(!G.flags.ate) return; if(!G.cheese){ Snd.fx('talk'); return say([['','チーズが ないと とべない。']]); } G.cheese--; G.used++; G.toast=null; Snd.fx('warp'); G.glow=1.2; const d=s.holes[h.to]; fadeTo(()=>{ const p=s.plats[d.plat].r; place(Math.max(p[0],Math.min(p[2],d.x)),d.plat==='floor'?d.y+8:p[1],d.plat); G.glow=1; N.inv=1; }); }};
+  if(N.plat==='cab'&&N.x>=242) return null; // 針の近くで まちがえて落ちないように
   if(N.plat!=='floor') return {label:'とびおりる',run(){ const [x,y]=s.plats[N.plat].drop; Snd.fx('hop'); N.hop={x0:N.x,y0:N.y,x1:x,y1:y,k:0}; }};
   if(G.mode==='house') return houseFloor();
   if(G.mode==='room'&&near(A.hero.x,A.hero.y,24)) return {label:G.key?'かぎを おく':'はなす',run:talkHero};
@@ -76,7 +77,7 @@ function step(dt){ G.t+=dt; const hit=G.hit,hit2=G.hit2; G.hit=G.hit2=false; G.g
   if(N.hop){ const h=N.hop; h.k+=dt*2.4; const k=Math.min(1,h.k); N.x=h.x0+(h.x1-h.x0)*k; N.y=h.y0+(h.y1-h.y0)*k-Math.sin(k*Math.PI)*14; if(k>=1){ N.hop=null; N.plat='floor'; N.x=h.x1; N.y=h.y1; if(G.mode==='living'&&G.key&&A.cat.st==='play') A.cat.st='chase'; } return; }
   const a=action(); if(hit&&a){ a.run(); return; }
   if(hit2&&G.mode==='town'&&N.plat==='floor'&&!A.hero.walk) dropSmell();
-  if(hit2&&G.mode==='house'&&N.plat==='floor') goSoft();
+  if(hit2&&G.mode==='house') goSoft();
   // ノッポを動かす
   const K=G.keys,s=SC[G.mode],p=s.plats[N.plat]; let dx=(K.right?1:0)-(K.left?1:0),dy=(K.down?1:0)-(K.up?1:0),pw=1; const st=G.stick; if(st&&!dx&&!dy){ dx=st.x; dy=st.y; pw=Math.min(1,.4+.65*Math.hypot(dx,dy)); if(N.plat!=='floor'&&Math.abs(dx)<.3) dx=0; } // スティックは どの向きにも進み、浅く倒すと ゆっくり
   if(N.plat!=='floor') dy=0; N.move=!!(dx||dy);

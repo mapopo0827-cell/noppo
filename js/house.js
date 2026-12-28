@@ -53,9 +53,10 @@ function startHouse(){ G.mode='house'; G.blue=0; G.cam=0; G.key=false; G.toast=n
 function goSoft(){ if(N.soft>0) return; if(!G.cam){ if(G.flags.cam) G.toast=['カマンベールが ない',2.5]; return; } G.cam--; G.used++; G.toast=null; N.soft=9; G.glow=.7; Snd.fx('warp'); }
 // 台の上でできること（穴や とびおりる より先に見る）
 function houseTop(){ const p=N.plat;
-  if(p==='side'&&!G.cam&&near(188,30,10)) return {label:'ひろう',run(){ const f=G.flags.cam; G.cam=3; G.flags.cam=true; Snd.fx('warp'); G.glow=1.4; say(f?[['','カマンベールを 手に入れた。']]:[['','カマンベールを 手に入れた。'],['','ノッポの からだが、チーズの','ように やわらかくなる。'],['','やわらかい あいだは','ほそい すきまを 通れる。']],()=>{ G.toast=[(G.touch?'B':'X')+'：やわらかくなる',7]; }); }};
-  if(p==='cab'&&HS.crank&&near(250,26,8)) return {label:'ハンドルを はずす',run(){ HS.crank=false; Snd.fx('crash'); G.shake=.2; say([['','ハンドルは 棚の うらへ','ころがっていった。']]); }};
-  if(p==='cab'&&HS.music&&near(270,26,9)) return {label:'はりを どかす',run(){ HS.music=false; Snd.tune(false); Snd.fx('crash'); say([['','キュルッ…… 音楽が 止まった。'],[DAD,'「おや、どうしたんだ？']],()=>{ HS.dad.st='go'; HS.dad.walk={x:258,y:88,done:dadArrives}; }); }};
+  if(p==='side'&&!G.cam&&near(188,30,10)) return {label:'ひろう',run(){ const f=G.flags.cam; G.cam=3; G.flags.cam=true; Snd.fx('warp'); G.glow=1.4; say(f?[['','カマンベールを 手に入れた。']]:[['','カマンベールを 手に入れた。'],['','ノッポの からだが、チーズの','ように やわらかくなる。'],['','やわらかい あいだは','ほそい すきまを 通れる。']],()=>{ G.toast=[(G.touch?'B':'X')+'：うすくなる',7]; }); }};
+  // 蓄音機の棚: 左端だけが とびおりる。あとは すきまなく ハンドルか 針
+  if(p==='cab'&&HS.crank&&N.x>=242&&N.x<260) return {label:'ハンドルを はずす',run(){ HS.crank=false; Snd.fx('crash'); G.shake=.2; say([['','ハンドルは 棚の うらへ','ころがっていった。']]); }};
+  if(p==='cab'&&HS.music&&N.x>=(HS.crank?260:242)) return {label:'はりを どかす',run(){ HS.music=false; Snd.tune(false); Snd.fx('crash'); say([['','キュルッ…… 音楽が 止まった。'],[DAD,'「おや、どうしたんだ？']],()=>{ HS.dad.st='go'; HS.dad.walk={x:258,y:88,done:dadArrives}; }); }};
   return null; }
 function dadArrives(){ const d=HS.dad; if(HS.crank){ d.st=''; HS.music=true; Snd.tune(true); return say([[DAD,'「なんだ、針が ずれたのか。'],[DAD,'「ハンドルを 回せば……','　ほら、元どおりだ。']],()=>{ d.walk={x:216,y:92}; }); }
   // 静かになって、ノックが聞こえる
