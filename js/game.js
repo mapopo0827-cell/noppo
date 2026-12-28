@@ -21,7 +21,7 @@ function place(x,y,plat='floor',pose='front'){ Object.assign(N,{x,y,plat,pose,fl
 function toTitle(){ const p=G.mode==='town'?1:G.mode==='house'?(HS.fin?3:2):G.mode==='magic'||G.mode==='baby'?3:G.mode==='black'?+G.cont||0:0; fadeTo(()=>{ Object.assign(G,{mode:'title',say:null,toast:null,flags:{},glow:0,shake:0,scream:0,ball:null,keyAt:null,key:false,keys:{},hit:false,hit2:false,woke:true,tb:null,pick:Math.min(p,+G.cont||0)}); Object.assign(N,{hop:null,soft:0,inv:0}); A.hero.walk=null; MG.fn=null; MG.ask=false; Snd.tune(true,.6); }); }
 
 function newGame(){ Object.assign(G,{mode:'room',cheese:0,used:0,key:false,flags:{},glow:0,toast:null,ball:null,bite:0,crumb:false,keyAt:null,scream:0}); Object.assign(A.hero,{x:156,y:112,back:false,arms:'give'}); resetLiving(); place(192,111); Snd.tune('attic');
-  say([[HERO,'「ごはんだよ、ノッポ。'],[HERO,'「きょうは あの子の','　たんじょうびパーティ。'],[HERO,'「よんでもらえたのに、','　かぎを かけられちゃった。'],[HERO,'「この本の 魔法使いみたいに'],[HERO,'「ぼくも 魔法が','　つかえたらなぁ。'],[HERO,'「さいごの ひとつなんだ。','　きみだけでも おたべ、ノッポ。']],()=>{
+  say([[HERO,'「ごはんだよ、ノッポ。'],[HERO,'「きょうは あの子の','　たんじょうびパーティ。'],[HERO,'「あの子、年が 明けたら','　遠くへ ひっこすんだ。'],[HERO,'「だから 今夜が、','　会える さいごの 夜なのに。'],[HERO,'「せっかく よんでくれたのに、','　かぎを かけられちゃった。'],[HERO,'「この本の 魔法使いみたいに'],[HERO,'「ぼくも 魔法が','　つかえたらなぁ。'],[HERO,'「さいごの ひとつなんだ。','　きみだけでも おたべ、ノッポ。']],()=>{
     Snd.fx('eat'); A.hero.arms=null; G.glow=2.6; G.cheese=3; G.flags.ate=true; Snd.fx('warp');
     say([['','ノッポの からだが','金色に ひかりだした！'],['','おなじ しるしの 穴から 穴へ','とべる ちからを 手に入れた。'],[HERO,'「あれ？ いま ひかった？','　……雪の せいかな。']],()=>{ A.hero.walk={x:128,y:88,done(){ A.hero.back=true; }}; G.toast=['ドアの 左の 穴へ',6]; }); }); }
 function resetLiving(){ Object.assign(A.aunt,{x:150,y:90,dir:1,wait:0,busy:0}); Object.assign(A.cat,{x:206,y:82,st:'sleep',walk:null,flip:false}); }
