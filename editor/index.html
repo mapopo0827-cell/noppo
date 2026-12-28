@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>結末の絵エディタ</title>
+<meta name="claude:search" content="ドット絵の一場面を直すためのエディタ。丸い点をつかんで人物の肩、ひじ、手首、手、お皿を動かし、その上からペンや消しゴム、スポイトでドットを描き足す。夜の部屋で赤ちゃんをのぞきこむ2人の絵。拡大、元に戻す、直した内容のコピーができる。ポーズ編集、ピクセルアートツール。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1426;--ink:#fff3d6;--line:#6d5a78;--gold:#eca92f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 DotGothic16,"MS Gothic",monospace;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:12px 16px 40px;display:grid;gap:12px}
+h1{font-size:24px;line-height:1.2;margin:0;font-weight:400}h2{font-size:18px;font-weight:400;margin:0}p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{margin-left:auto}
+#c{display:block;width:min(100%,calc((100dvh - 290px)*16/9));min-width:min(100%,560px);margin:auto;aspect-ratio:16/9;touch-action:none;cursor:grab;outline:2px solid var(--line)}
+#c.p{cursor:crosshair}
+button{font:inherit;color:inherit;background:#2e2233;border:2px solid var(--line);min-height:44px;min-width:44px;padding:4px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#5f142d;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid #fff}
+#copy{background:var(--gold);border-color:var(--gold);color:#1b1426}
+label{display:flex;gap:8px;align-items:center;min-height:44px}input[type=range]{accent-color:var(--gold);width:140px}
+#pal{display:flex;flex-wrap:wrap;gap:4px}#pal button{padding:0;width:44px}#pal button[aria-pressed=true]{outline:3px solid #fff;outline-offset:-5px}
+#now{width:44px;height:44px;border:2px solid var(--ink)}
+#hint{min-height:1.6em;color:#ffd95e}
+section{border-top:2px solid var(--line);padding-top:12px;display:grid;gap:8px}
+textarea{width:100%;height:88px;font:13px/1.4 monospace;background:#2e2233;color:var(--ink);border:2px solid var(--line);padding:8px}
+</style></head><body><main>
+<div class="row"><h1>結末の絵エディタ</h1><span class="row sp"><button id="undo">元に戻す</button><button id="redo">やり直す</button><button id="reset">はじめの絵に戻す</button></span></div>
+<div class="row"><button id="mMove" aria-pressed="true">動かす</button><button id="mPaint" aria-pressed="false">描く</button><span class="row sp"><button id="zoom" aria-pressed="true">腕を拡大</button><button id="vBaby" aria-pressed="false">赤ちゃんの手</button><button id="vLaugh" aria-pressed="false">笑った顔</button><button id="vDots" aria-pressed="true">点を表示</button></span></div>
+<canvas id="c" width="1280" height="720" tabindex="0" role="img" aria-label="直している絵"></canvas>
+<p id="hint" role="status"></p>
+<div class="row" id="tMove"><button id="link" aria-pressed="true">お皿と手をいっしょに動かす</button><label>腕の太さ<input type="range" id="w" min="0.6" max="1.4" step="0.05"></label><label>手の大きさ<input type="range" id="hs" min="0.6" max="1.5" step="0.05"></label><button id="arm" aria-pressed="false">パパの腕を消す</button></div>
+<div id="tPaint" hidden><div class="row"><button data-t="pen">ペン</button><button data-t="era">描いたドットを消す</button><button data-t="pick">絵から色をとる</button><label>太さ<input type="range" id="size" min="1" max="6" step="1" value="1"></label><span id="now" role="img" aria-label="いまの色"></span></div><div id="pal" style="margin-top:8px"></div></div>
+<section><h2>できたら</h2><p>下のボタンでコピーして、Claudeとのチャットに貼り付けてください。その内容をゲームに入れます。</p><div class="row"><button id="copy">直した内容をコピー</button><span id="done" role="status"></span></div><textarea id="out" readonly aria-label="直した内容"></textarea></section>
+</main>
+<script src="js/core.js"></script><script src="js/title.js"></script><script src="js/rooms.js"></script><script src="js/town.js"></script><script src="js/sound.js"></script><script src="js/game.js"></script><script src="js/house.js"></script><script src="js/ending.js"></script>
+<script>{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const tg=tmp.getContext('2d'),im=tg.createImageData(W,H),b=new Buf(),KEY='noppo-ending-edit';
+const DOT={sh:['肩','#7fd0ff'],el:['ひじ','#7fd0ff'],wr:['手首','#7fd0ff'],hand:['手のひら','#ffd95e'],thumb:['親指の先','#ff9d7a'],tip:['ほかの指の先','#ff9d7a'],plate:['お皿','#ffffff'],papa:['パパの体（左右だけ）','#9be08a'],ma:['ママの手','#e9a0ff'],mb:['ママの手','#e9a0ff']};
+let pose=structuredClone(POSE0),pix=new Map(),mode='paint',tool='pen',color=P.blue[2],sel='el',drag=null,undo=[],redo=[],view={zoom:true,baby:false,laugh:false,dots:true},link=true,queued=false;
+// --- 保存と受け渡し。ドットは 横に続く分をまとめて短くする
+const pack=()=>{ const by=new Map(),ks=[...pix.keys()].sort((a,c)=>a-c); let last=null; for(const k of ks){ const c=pix.get(k),y=k/W|0,x=k%W; if(last&&last.c===c&&last.r[0]===y&&last.r[1]+last.r[2]===x) last.r[2]++; else { last={c,r:[y,x,1]}; if(!by.has(c)) by.set(c,[]); by.get(c).push(last.r); } } return [...by].map(([c,r])=>[c,...r]); };
+const data=()=>({...structuredClone(pose),paint:pack()});
+const load=d=>{ pose={...structuredClone(POSE0),...d,paint:[]}; pix=new Map(); for(const [c,...r] of d.paint||[]) for(const [y,x,n] of r) for(let i=0;i<n;i++) pix.set(y*W+x+i,c); };
+const save=()=>{ const s=JSON.stringify(data()); $('out').value='NOPPO-ENDING '+s; $('done').textContent=''; try{ localStorage.setItem(KEY,s); }catch(e){} };
+const push=()=>{ undo.push(JSON.stringify(data())); if(undo.length>80) undo.shift(); redo=[]; };
+const jump=(from,to)=>{ if(!from.length) return; to.push(JSON.stringify(data())); load(JSON.parse(from.pop())); save(); ui(); };
+// --- 表示
+const box=()=>view.zoom?[88,77,128,72]:[0,0,W,H];
+const at=k=>k==='papa'?[106+pose.papa,view.zoom?84:60]:k==='ma'||k==='mb'?[pose[k][0]+11,pose[k][1]+8]:pose[k];
+const shown=k=>{ if(!pose.arm&&['sh','el','wr','hand','thumb','tip'].includes(k)) return false; const [X,Y,w,h]=box(),[x,y]=at(k); return x>=X&&x<=X+w&&y>=Y&&y<=Y+h; };
+function render(){ queued=false; setPose({...pose,paint:pack()}); G.say=null; G.t=19.33; Object.assign(MG,{b0:1,ask:false,reach:view.baby?12:0,laugh:view.laugh}); drawBaby(b,19.33); im.data.set(b.d); tg.putImageData(im,0,0);
+  const [X,Y,w,h]=box(),z=1280/w; g.imageSmoothingEnabled=false; g.drawImage(tmp,X,Y,w,h,0,0,1280,720);
+  if(mode==='paint'&&view.zoom){ g.fillStyle='#ffffff14'; for(let i=1;i<w;i++) g.fillRect(i*z,0,1,720); for(let i=1;i<h;i++) g.fillRect(0,i*z,1280,1); }
+  if(mode==='move'&&view.dots){ const p=k=>{ const [x,y]=at(k); return [(x-X+.5)*z,(y-Y+.5)*z]; }; if(pose.arm){ g.setLineDash([10,8]); g.lineWidth=3; g.strokeStyle='#7fd0ffcc'; g.beginPath(); ['sh','el','wr','hand'].forEach((k,i)=>g[i?'lineTo':'moveTo'](...p(k))); g.stroke(); g.setLineDash([]); }
+    for(const k in DOT) if(shown(k)){ const [x,y]=p(k); g.beginPath(); g.arc(x,y,k===sel?17:12,0,7); g.fillStyle=DOT[k][1]; g.fill(); g.lineWidth=k===sel?5:3; g.strokeStyle='#1b1426'; g.stroke(); }
+    if(shown(sel)){ const [x,y]=p(sel),t=DOT[sel][0]; g.font='26px DotGothic16,"MS Gothic",monospace'; const tw=g.measureText(t).width+20,lx=Math.max(4,Math.min(1276-tw,x-tw/2)),ly=y>70?y-64:y+26; g.fillStyle='#1b1426e6'; g.fillRect(lx,ly,tw,38); g.fillStyle='#fff3d6'; g.fillText(t,lx+10,ly+28); } } }
+const draw2=()=>{ if(!queued){ queued=true; requestAnimationFrame(render); } };
+function ui(){ const on=(i,v)=>$(i).setAttribute('aria-pressed',!!v); on('mMove',mode==='move'); on('mPaint',mode==='paint'); on('zoom',view.zoom); on('vBaby',view.baby); on('vLaugh',view.laugh); on('vDots',view.dots); on('link',link); on('arm',!pose.arm); $('tMove').hidden=mode!=='move'; $('tPaint').hidden=mode!=='paint'; $('vDots').hidden=mode!=='move'; cv.classList.toggle('p',mode==='paint'); $('w').value=pose.w; $('hs').value=pose.hs; $('undo').disabled=!undo.length; $('redo').disabled=!redo.length; $('now').style.background=color;
+  document.querySelectorAll('[data-t]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.t===tool)); document.querySelectorAll('#pal button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.c===color));
+  $('hint').textContent=mode==='move'?'丸い点をつかんで動かします。矢印キーなら1ドットずつ動きます。':tool==='pen'?'絵の上をなぞると、ドットを描けます。':tool==='era'?'自分で描いたドットだけが消えます。':'絵の中の、使いたい色のところを押します。'; draw2(); }
+// --- 動かす
+const GRP={plate:['wr','hand','thumb','tip'],hand:['thumb','tip']};
+function move(k,dx,dy,from){ const lim=(v,m)=>Math.max(0,Math.min(m,v)); if(k==='papa'){ pose.papa=Math.max(-50,Math.min(40,Math.round(from.papa+dx))); return; } for(const q of [k,...(k==='hand'||link?GRP[k]||[]:[])]) pose[q]=[lim(from[q][0]+dx,W-1),lim(from[q][1]+dy,H-1)]; }
+const pos=e=>{ const r=cv.getBoundingClientRect(),[X,Y,w,h]=box(); return [X+(e.clientX-r.left)/r.width*w,Y+(e.clientY-r.top)/r.height*h]; };
+function dab(x0,y0,x1,y1){ const s=+$('size').value,n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1),o=(s-1)>>1; for(let i=0;i<=n;i++){ const x=Math.round(x0+(x1-x0)*i/n)-o,y=Math.round(y0+(y1-y0)*i/n)-o; for(let j=0;j<s;j++) for(let q=0;q<s;q++){ const X=x+q,Y=y+j; if(X<0||Y<0||X>=W||Y>=H) continue; if(tool==='era') pix.delete(Y*W+X); else pix.set(Y*W+X,color); } } }
+cv.onpointerdown=e=>{ if(drag||e.button) return; const [x,y]=pos(e); cv.focus({preventScroll:true}); e.preventDefault();
+  if(mode==='paint'){ const X=Math.floor(x),Y=Math.floor(y); if(tool==='pick'){ const i=(Y*W+X)*4; if(b.d[i+3]){ color='#'+[0,1,2].map(n=>b.d[i+n].toString(16).padStart(2,'0')).join(''); tool='pen'; } ui(); return; } push(); drag={id:e.pointerId,x:X,y:Y}; dab(X,Y,X,Y); }
+  else { let best=null,bd=e.pointerType==='touch'?30:22; const sc=cv.getBoundingClientRect().width/box()[2]; for(const k in DOT) if(shown(k)){ const [px,py]=at(k),d=Math.hypot(px+.5-x,py+.5-y)*sc; if(d<bd){ bd=d; best=k; } } if(!best) return; sel=best; push(); drag={id:e.pointerId,k:best,x,y,from:structuredClone(pose)}; }
+  cv.setPointerCapture(e.pointerId); ui(); };
+cv.onpointermove=e=>{ if(!drag||e.pointerId!==drag.id) return; const [x,y]=pos(e); if(drag.k) move(drag.k,Math.round((x-drag.x)*2)/2,Math.round((y-drag.y)*2)/2,drag.from); else { const X=Math.floor(x),Y=Math.floor(y); dab(drag.x,drag.y,X,Y); drag.x=X; drag.y=Y; } draw2(); };
+cv.onpointerup=cv.onpointercancel=e=>{ if(!drag||e.pointerId!==drag.id) return; drag=null; if(undo[undo.length-1]===JSON.stringify(data())) undo.pop(); save(); ui(); };
+cv.onkeydown=e=>{ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; if(!d||mode!=='move'||drag) return; e.preventDefault(); push(); move(sel,...d,structuredClone(pose)); save(); ui(); };
+addEventListener('keydown',e=>{ if(!(e.ctrlKey||e.metaKey)||drag) return; const k=e.key.toLowerCase(); if(k==='z'){ e.preventDefault(); e.shiftKey?jump(redo,undo):jump(undo,redo); } else if(k==='y'){ e.preventDefault(); jump(redo,undo); } });
+// --- ボタン
+const click=(i,f)=>$(i).onclick=()=>{ f(); ui(); };
+click('mMove',()=>mode='move'); click('mPaint',()=>mode='paint'); click('zoom',()=>view.zoom=!view.zoom); click('vBaby',()=>view.baby=!view.baby); click('vLaugh',()=>view.laugh=!view.laugh); click('vDots',()=>view.dots=!view.dots); click('link',()=>link=!link);
+click('arm',()=>{ push(); pose.arm=!pose.arm; save(); }); click('undo',()=>jump(undo,redo)); click('redo',()=>jump(redo,undo)); click('reset',()=>{ push(); load(structuredClone(POSE0)); save(); });
+for(const i of ['w','hs']){ let live=false; $(i).oninput=()=>{ if(!live){ push(); live=true; } pose[i]=+$(i).value; draw2(); }; $(i).onchange=()=>{ live=false; save(); ui(); }; }
+document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{ tool=e.dataset.t; ui(); });
+const COL=[P.ink2,'#b06a50','#d6906c','#f0b88e','#fbd6b2','#fff0e4',...P.blue,...P.red.slice(1,5),...P.gold.slice(1,4),P.snow[1],P.snow[4],P.wood[3],P.wood[5],'#4a2c38','#7a4a3c'];
+$('pal').innerHTML=COL.map(c=>`<button data-c="${c}" aria-label="色 ${c}" style="background:${c}"></button>`).join(''); $('pal').onclick=e=>{ const c=e.target.dataset.c; if(c){ color=c; if(tool!=='pen') tool='pen'; ui(); } };
+$('copy').onclick=async()=>{ save(); const o=$('out'); try{ await navigator.clipboard.writeText(o.value); }catch(e){ o.focus(); o.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(x){} if(!ok){ $('done').textContent='自動でコピーできませんでした。下の文字を全部選んでコピーしてください。'; return; } } $('done').textContent='コピーしました。チャットに貼り付けてください。'; };
+const boot=d=>{ try{ const s=d&&d.pose?d.pose:JSON.parse(localStorage.getItem(KEY)); if(s) load(s); }catch(e){} save(); ui(); document.fonts.load('26px DotGothic16','肩').then(draw2,()=>{}); };
+const hot=window.claude?.hot; hot?.snapshot?.(()=>({pose:data()})); hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>

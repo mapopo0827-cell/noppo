@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>ノッポの見た目の構想</title>
+<meta name="claude:search" content="ドット絵ゲームの見た目の構想ページ。ネズミのノッポが主役の、冬のドイツの街を舞台にした謎解きアドベンチャーのタイトル画面、屋根裏部屋、夜の広場、登場人物、チーズ、色の計画を動くドット絵で見せる。16ビット風と8ビット風を切り替えて見比べられる。アートディレクション、コンセプトアート。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#5f142d;--deep:#360d24;--cream:#fff3d6;--gold:#ffd95e;--night:#211f42;--wall:#eadcc0;--ink:#2e2233}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.8 "BIZ UDPGothic","Yu Gothic",sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1180px;margin-inline:auto}
+h1,h2,h3{font-family:DotGothic16,"MS Gothic",monospace;font-weight:400;line-height:1.3;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(25px,3.6vw,34px);margin-bottom:8px}h3{font-size:21px}
+p{margin:0;max-width:44em}
+canvas{display:block;width:100%;height:auto}
+header{background:var(--red);padding-top:0}
+#title{max-width:none;width:calc(100% + 2*max(5vw,16px));margin-inline:calc(-1*max(5vw,16px))}
+@media(min-width:1290px){#title{max-width:1280px;width:1280px;margin-inline:auto}}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end;margin-top:28px}
+.sw{display:flex;border:2px solid var(--gold)}
+button{font:16px DotGothic16,monospace;min-height:44px;padding:8px 16px;border:0;background:transparent;color:var(--cream);cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);color:var(--deep)}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.night{background:var(--night)}.night canvas{margin-top:22px}
+.wall{background:var(--wall);color:var(--ink)}
+#cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin-top:20px}
+#cheese{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}
+figure{margin:0}figure p{font-size:15px;line-height:1.65}
+#cast canvas{max-width:192px;margin:auto}#cheese canvas{max-width:160px}
+#cols{display:grid;gap:22px;margin-top:20px}
+#cols div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 24px;align-items:center}
+#cols span{display:flex;height:52px}#cols i{flex:1}
+ul{padding-left:1.2em;margin:12px auto 0}li{margin:8px 0;max-width:46em}
+@media(max-width:640px){.lead{grid-template-columns:minmax(0,1fr)}.sw button{flex:1;padding:8px}#cast{grid-template-columns:repeat(2,minmax(0,1fr))}#cheese{gap:12px}#cols div{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><canvas id="title" width="1280" height="720" role="img" aria-label="タイトル画面。赤いカーテンの向こうに、雪の広場とクリスマスツリー。窓辺にノッポの後ろ姿"></canvas>
+<div class="lead"><div><h1>外は冷たく、灯りとチーズは金色</h1><p>16ビット機のころのドット絵を手本に、冬の青と、灯りの金色の差で見せます。ゲームの題名は仮です。</p></div>
+<div class="sw" role="group" aria-label="画風の切り替え"><button id="b16" aria-pressed="true">16ビット風（おすすめ）</button><button id="b8" aria-pressed="false">8ビット風</button></div></div></header>
+<section class="night"><h2>屋根裏部屋</h2><p>最初の場面。部屋は暗く、窓は青く、ドアの下からだけ廊下の光がもれています。チーズの周りの金色の粒が、魔法の合図です。</p><canvas id="room" width="1280" height="720" role="img" aria-label="夜の屋根裏部屋。男の子がノッポにチーズを差し出している"></canvas></section>
+<section class="night" style="padding-top:0"><h2>夜の広場</h2><p>人の足もとをすり抜けて進みます。明るい場所では人に見つかりやすく、木箱の上では猫が見張っています。</p><canvas id="town" width="1280" height="720" role="img" aria-label="夜の広場。ツリーと店の灯り、ノッポに驚く女の人、木箱の上の黒猫"></canvas></section>
+<section class="wall"><h2>登場人物</h2><p>人は2.5頭身ほど。輪郭と色だけで、だれか分かる形にします。</p><div id="cast"></div></section>
+<section class="wall" style="padding-top:0"><h2>チーズ</h2><p>形と色で、力の違いが分かるようにします。</p><div id="cheese"></div></section>
+<section style="background:var(--red)"><h2>物語と一緒に変わる色</h2><p>結末に近づくほど、画面の金色が増えていきます。</p><div id="cols"></div></section>
+<script src="core.js"></script><script src="title.js"></script><script src="field.js"></script>
+<script>{
+const $=i=>document.getElementById(i);let mode=16;
+const tmp=document.createElement('canvas');
+function show(cv,b){ if(mode===8) eight(b); tmp.width=b.w;tmp.height=b.h;tmp.getContext('2d').putImageData(new ImageData(b.d,b.w,b.h),0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,cv.width,cv.height);g.drawImage(tmp,0,0,cv.width,cv.height); }
+const cast=[['noppo','ノッポ','赤い布は、男の子のマフラーとおそろい。'],['walk','ノッポ（走る）','しっぽと耳で、動きの向きを見せる。'],['hero','男の子','寝ぐせと赤いマフラー。小さめの体。'],['girl','女の子','金髪に赤いリボン。人混みでも目を引く。'],['aunt','義理の母','高く結った黒髪と紫。縦に長い形。'],['uncle','義理の父','丸眼鏡と口ひげ。横に広い形。'],['cousin','息子','しま模様のセーターと、にらんだ目。'],['cat','黒猫','金色の目だけが暗がりで光る。最初のボス。']];
+$('cast').innerHTML=cast.map(([k,n,d])=>`<figure><canvas id="c-${k}" width="384" height="368"></canvas><h3>${n}</h3><p>${d}</p></figure>`).join('');
+const ch=[['エメンタール','穴から穴へワープ'],['カマンベール','体が柔らかくなる'],['ブルーチーズ','匂いで誘い出す']];
+$('cheese').innerHTML=ch.map(([n,d],i)=>`<figure><canvas id="h-${i}" width="320" height="256"></canvas><h3>${n}</h3><p>${d}</p></figure>`).join('');
+$('cols').innerHTML=[['家','閉じ込められた青紫',['#1b1426','#2b2a4c','#4b3f58','#6b3d33','#eca92f']],['街','雪の青と、店の灯り',['#2d4479','#7e97c2','#cadcec','#8f2034','#ffd95e']],['パーティ','赤と金のにぎわい',['#360d24','#bd373c','#256045','#eca92f','#fff3b0']],['数年後の夜','暖炉の金色に包まれる',['#6b3d33','#bd7022','#eca92f','#ffd95e','#fff3b0']]].map(([a,d,c])=>`<div><p><b>${a}</b><br>${d}</p><span>${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span></div>`).join('');
+const jobs=[['title',sceneTitle],['room',sceneRoom],['town',sceneTown],...cast.map(([k])=>['c-'+k,t=>sprite(k,t)]),...ch.map((_,i)=>['h-'+i,t=>sprite(i,t)])].map(([i,f])=>({cv:$(i),f,on:true}));
+let t0=performance.now(),last=0;const still=matchMedia('(prefers-reduced-motion:reduce)');
+const draw=(t,all)=>jobs.forEach(j=>{ if(all||j.on) show(j.cv,j.f(t)); });
+const see=new IntersectionObserver(es=>es.forEach(e=>{ jobs.find(j=>j.cv===e.target).on=e.isIntersecting; }));jobs.forEach(j=>see.observe(j.cv));
+const set=m=>{ mode=m;$('b16').setAttribute('aria-pressed',m===16);$('b8').setAttribute('aria-pressed',m===8);draw(1.2+last,true); };
+$('b16').onclick=()=>set(16);$('b8').onclick=()=>set(8);
+draw(1.2,true);
+document.fonts.load('16px DotGothic16','ノッポとクリスマスのまほう男の子「さいごひとつなんだ。きみだけでもおたべ、」キャー！').catch(()=>{}).then(()=>{ draw(1.2,true);
+  if(location.hash==='#still') return; const loop=n=>{ const t=(n-t0)/1000; if(t-last>.14&&!still.matches){ last=t; draw(1.2+t); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+}</script></body></html>

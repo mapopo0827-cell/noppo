@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#333}canvas{width:1280px;height:720px;image-rendering:pixelated;display:block}</style><canvas id=c width=320 height=180></canvas>
+<script src=core.js></script><script src=title.js></script><script src=field.js></script><script>
+const b=({title:()=>sceneTitle(1.2),room:()=>sceneRoom(1.2),town:()=>sceneTown(1.2),cast:()=>sceneCast(1.2)})[location.hash.slice(1)]();
+c.getContext('2d').putImageData(new ImageData(b.d,b.w,b.h),0,0)</script>
