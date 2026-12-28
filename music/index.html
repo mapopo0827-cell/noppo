@@ -20,7 +20,7 @@ button:focus-visible{outline:3px solid #fff}#now{margin:0;color:#ffd95e}
 <p id="now" role="status">曲を押すと流れます。もう一度押すと止まります。</p>
 <div id="list"></div>
 </main>
-<script src="js/core.js"></script><script src="js/title.js"></script><script src="js/rooms.js"></script><script src="js/town.js"></script><script src="js/sound.js"></script><script src="js/game.js"></script><script src="js/house.js"></script><script src="js/ending.js"></script>
+<script src="js/core.js"></script><script src="js/lang.js"></script><script src="js/title.js"></script><script src="js/rooms.js"></script><script src="js/town.js"></script><script src="js/sound.js"></script><script src="js/game.js"></script><script src="js/house.js"></script><script src="js/ending.js"></script>
 <script>{
 const $=i=>document.getElementById(i),g=$('c').getContext('2d'),tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const tg=tmp.getContext('2d'),im=tg.createImageData(W,H);g.imageSmoothingEnabled=false;
 const LIST=[['tree','タイトル','オルゴールの「もみの木」。パーティの蓄音機も同じ曲'],['attic','屋根裏部屋','小さなオルゴール。終わりに「もみの木」が少しだけ'],['living','居間','時計の音と、つまびきのぬき足さし足'],['town','夜の広場','「もみの木」を短調にした、しのび足の曲'],['stars','部屋が星空になる場面','ゆっくり広がる和音と、またたく高い音'],['lullaby','赤ちゃんの場面','最後まで流れる「もみの木」の子守歌']];

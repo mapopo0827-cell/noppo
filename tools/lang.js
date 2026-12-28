@@ -1,0 +1,6 @@
+// 訳し漏れを調べる: node tools/lang.js
+const fs=require('fs'),vm=require('vm'),c=vm.createContext({glyphs:new Map(),tw:s=>s.length*6}); vm.runInContext(fs.readFileSync('js/lang.js','utf8')+';this.EN=EN;this.bare=bare;',c);
+const all=new Set(),J=/[ぁ-んァ-ヶ一-龠]/; for(const f of ['core','title','rooms','town','sound','game','house','ending']){ const s=fs.readFileSync('js/'+f+'.js','utf8').replace(/\/\/ [^\n]*/g,'');
+  let rest=s.replace(/\bL\((\w+)((?:,'[^'\n]*')+)/g,(q,w,l)=>'['+w+l+']').replace(/\[(\w+|'[^'\n]*')((?:,'[^'\n]*')+)\]/g,(q,w,l)=>{ if(!J.test(q)) return q; const L=[...l.matchAll(/'([^']*)'/g)].map(m=>m[1]); if(L.some(x=>/^◀/.test(x))) return q; if(w[0]==="'"&&w.length>2) all.add(w.slice(1,-1)); all.add(L.join('')); return ''; });
+  for(const m of rest.matchAll(/'([^'\n]*)'/g)) if(J.test(m[1])) all.add(m[1].replace(/^：/,'')); }
+const k=[...all].map(c.bare),no=k.filter(x=>!(x in c.EN)); console.log('文章 '+k.length+' / 訳なし '+no.length); no.forEach(x=>console.log('  '+x)); const html=fs.readFileSync('index.html','utf8'); const un=Object.keys(c.EN).filter(x=>!k.includes(x)&&!c.bare(html).includes(x)); if(un.length) console.log('使われていない訳: '+un.join(' | ')); process.exit(no.length?1:0);

@@ -146,5 +146,5 @@ function drawBaby(b,t){ const q=t-MG.b0; b.copy(nursery()); for(let i=0;i<22;i++
   if(G.say) dialog(b); else if(MG.ask) label(b,(G.touch?'A':'Z')+'：手を のばす',160); }
 function drawEnd(b,t){ b.copy(EB??=(()=>{ const e=new Buf(); for(let y=0;y<H;y++) for(let x=0;x<W;x++) e.ramp(x,y,['#0b1034','#16225a','#2b4384','#7d8fb4','#d8c5a2'],y/190); for(let i=0;i<90;i++) e.set(rnd(i+3)*W,rnd(i+51)*110,i%4?'#b9c8ee':P.snow[4]); e.ell(160,178,190,34,P.snow[1]); e.ell(160,180,190,33,P.snow[3]); return e; })()); glow(b,160,34,30,22,'#ffe9a8',.6); const r=5+Math.round(Math.sin(t*2)); plus(b,160,34,r,P.snow[4],P.gold[4]); b.rect(158,32,5,5,P.gold[4]); b.rect(159,33,3,3,P.snow[4]);
   shadow(b,150,152,9); put(b,{...CAST.hero,back:true},150,152); shadow(b,172,153,6); noppo(b,163,138,'back'); for(let i=0;i<60;i++) b.rect(rnd(i)*W+Math.sin(t+i)*4,(rnd(i+9)*H+t*(6+i%5*2))%H,i%5?1:2,i%5?1:2,P.snow[4]);
-  small('おしまい',160,62,'#f6ead0',1); if(t>2) small('あそんでくれて ありがとう。',160,82,'#f6ead0',1); }
+  small(tr('おしまい'),160,62,'#f6ead0',1); if(t>2) small(tr('あそんでくれて ありがとう。'),160,82,'#f6ead0',1); }
 let EB;
